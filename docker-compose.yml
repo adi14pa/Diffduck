@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports: ["5432:5432"]
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: diffduck }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 3s, retries: 20 }
+  mock:
+    image: node:20-alpine
+    working_dir: /m
+    volumes: ["./mock:/m"]
+    command: node gateway.js
+    ports: ["3100:3100"]
+  gateway:
+    build: ./gateway
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/diffduck
+      MOCK_URL: http://mock:3100
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on: { mock: { condition: service_started }, postgres: { condition: service_healthy } }
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    ports: ["4000:4000"]
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/diffduck
+      GATEWAY_URL: http://gateway:3000/v1
+      GATEWAY_KEY: gw_live_dev
+      REVIEW_ROUTE: ${ROUTE:-demo}
+      EXPLAIN_ROUTE: ${ROUTE:-demo}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    depends_on: { gateway: { condition: service_started }, postgres: { condition: service_healthy } }
+volumes: { pgdata: {} }

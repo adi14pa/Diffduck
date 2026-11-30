@@ -1,0 +1,22 @@
+{
+  "keys": {
+    "gw_live_dev":  { "name": "diffduck", "rpm": 120 },
+    "gw_test_low":  { "name": "ratelimit-test", "rpm": 5 }
+  },
+  "routes": {
+    "smart": [
+      { "provider": "openai",      "model": "gpt-4o-mini",  "timeoutMs": 30000 },
+      { "provider": "groq",    "model":  "qwen/qwen3.8-27b",          "timeoutMs": 30000 },
+      { "provider": "anthropic", "model": "claude-sonnet-5-5",       "timeoutMs": 45000 },
+      { "provider": "gemini",    "model": "gemini-3.8-flash",        "timeoutMs": 30000 }
+    ],
+    "cheap": [
+      { "provider": "groq",   "model": "qwen/qwen3.8-27b", "timeoutMs": 15000 },
+      { "provider": "openai", "model": "gpt-4o-mini",          "timeoutMs": 20000 }
+    ],
+    "demo": [
+      { "provider": "mock",  "model": "mock", "timeoutMs": 3000 },
+      { "provider": "mock2", "model": "mock", "timeoutMs": 3000 }
+    ]
+  }
+}
